@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relación entre Dos Variables · Regresión Lineal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="shortcut icon" href="imagenes/ulogo.ico" type="image/x-icon">
+  <link rel="stylesheet" href="estilos.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+  <style>
+    :root {
+      --bg-page: #eceae0;
+      --bg-card: #ffffff;
+      --bg-soft: #f8f7f2;
+      --ink-main: #1f2421;
+      --ink-muted: #5c635e;
+      --c-brown: #7c5c4b;
+      --c-brown-dark: #5b4133;
+      --c-green: #8ea656;
+      --c-green-bg: #eef4df;
+      --c-amber: #f2c94c;
+      --c-amber-bg: #fff8dc;
+      --c-blue: #3b6ea5;
+      --border: #d8d5c7;
+      --shadow: 0 6px 18px rgba(31, 36, 33, 0.06);
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #e7e5da 0%, #f3f2eb 100%);
+      color: var(--ink-main);
+      padding: 20px 16px 44px;
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header & Navigation */
+    .header-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .header-box h1 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--c-brown-dark);
+    }
+
+    .header-box p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: var(--r-sm);
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      border-color: var(--c-brown);
+      background: #fff;
+    }
+
+    .badge-info {
+      background: var(--c-green-bg);
+      border: 1px solid #b5c982;
+      color: #2b3c0e;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Variables banner */
+    .vars-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .vars-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .var-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--c-blue);
+      border-radius: var(--r-md);
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .var-box.resp {
+      border-left-color: var(--c-brown);
+    }
+
+    .var-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .var-name {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink-main);
+    }
+
+    .var-desc {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Filters */
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--c-brown);
+      border-radius: var(--r-md);
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-card:nth-child(2) { border-top-color: var(--c-green); }
+    .filter-card:nth-child(3) { border-top-color: var(--c-amber); }
+
+    .filter-card label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .filter-card select {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      cursor: pointer;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--c-brown-dark);
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.manual {
+      background: var(--c-amber-bg);
+      color: #5a4400;
+      border-color: #e0b634;
+    }
+
+    /* Dispersion section */
+    .disp-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1050px) {
+      .disp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .disp-tables {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .disp-tables {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card {
+      background: var(--bg-soft);
+      border: 1px solid #e6e3d5;
+      border-radius: var(--r-md);
+      padding: 12px;
+    }
+
+    .sub-card h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2dfd2;
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+
+    .stat-row span:last-child {
+      font-weight: 700;
+    }
+
+    /* Association / Covariance / Pearson */
+    .assoc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .assoc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--c-green);
+      border-radius: var(--r-md);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-box.amber { border-left-color: var(--c-amber); }
+    .kpi-box.blue { border-left-color: var(--c-blue); }
+    .kpi-box.brown { border-left-color: var(--c-brown); }
+
+    .kpi-lbl {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 1.42rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      margin-bottom: 6px;
+    }
+
+    .kpi-txt {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Simulator */
+    .mode-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-m {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      padding: 7px 13px;
+      border-radius: var(--r-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-m.active {
+      background: var(--c-brown);
+      color: #fff;
+      border-color: var(--c-brown-dark);
+    }
+
+    .btn-rst {
+      background: var(--c-green-bg);
+      border: 1px solid #9db361;
+      color: #2b3c0e;
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 11px 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .slider-top input[type="number"] {
+      width: 120px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: right;
+      background: #fff;
+    }
+
+    .slider-card input[type="range"] {
+      width: 100%;
+      accent-color: var(--c-brown);
+      cursor: pointer;
+    }
+
+    .slider-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Model summary grid */
+    .model-summary-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1.4fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1020px) {
+      .model-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .eq-box {
+      background: var(--bg-soft);
+      border: 1px dashed var(--c-brown);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .formula-box {
+      background: var(--bg-soft);
+      border: 1px solid #e6e3d5;
+      border-radius: var(--r-sm);
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      margin-top: 8px;
+    }
+
+    /* Charts */
+    .charts-3 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1150px) {
+      .charts-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .residuals-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 980px) {
+      .residuals-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-h {
+      position: relative;
+      height: 285px;
+      width: 100%;
+    }
+
+    .insight-box {
+      background: var(--c-green-bg);
+      border-left: 5px solid var(--c-green);
+      border-radius: var(--r-sm);
+      padding: 13px 15px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    /* Table */
+    .table-wrap {
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    thead th {
+      background: var(--c-amber);
+      color: var(--ink-main);
+      padding: 9px 10px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 800;
+    }
+
+    th.num, td.num {
+      text-align: right;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #faf9f4;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #eceae0;
+    }
+
+    .conclusions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Encabezado y navegación -->
+    <header class="header-box">
+      <div>
+        <h1>2º Relación entre Dos Variables · Regresión Lineal Simple</h1>
+        <p>Kerly Tocto · Estadística Analítica · Base de datos de terrenos en Cuenca y Santa Isabel (195 registros)</p>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-link" href="index.html">← INICIO</a>
+        <a class="nav-link" href="terrenos.html">1º TERRENOS DE CUENCA, ANÁLISIS ESTADÍSTICOS</a>
+        <span class="badge-info" id="top-summary">Cargando datos...</span>
+      </div>
+    </header>
+
+    <!-- 1. Identificación de variables -->
+    <section class="vars-strip">
+      <div class="var-box">
+        <div class="var-tag">Variable Explicativa / Independiente ($X$)</div>
+        <div class="var-name">Metraje del Terreno ($\text{m}^2$)</div>
+        <div class="var-desc">Superficie ofertada de cada lote; se utiliza como predictor para estimar el valor económico.</div>
+      </div>
+      <div class="var-box resp">
+        <div class="var-tag">Variable Respuesta / Dependiente ($Y$)</div>
+        <div class="var-name">Valor Económico ($\$$ USD)</div>
+        <div class="var-desc">Precio total publicado del terreno, sujeto a variación según metraje, ubicación, zona y servicios.</div>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <section class="filters-grid">
+      <div class="filter-card">
+        <label for="f-parroquia">Parroquia</label>
+        <select id="f-parroquia">
+          <option value="TODAS">Todas las Parroquias (195)</option>
+          <option value="San Joaquin">San Joaquin</option>
+          <option value="El Batan">El Batan</option>
+          <option value="Ricaurte">Ricaurte</option>
+          <option value="El Valle">El Valle</option>
+          <option value="Tarqui">Tarqui</option>
+          <option value="Turi">Turi</option>
+          <option value="Santa Isabel">Santa Isabel</option>
+        </select>
+      </div>
+
+      <div class="filter-card">
+        <label for="f-zona">Rural - Urbano</label>
+        <select id="f-zona">
+          <option value="TODOS">Todos (Rural y Urbano)</option>
+          <option value="Rural">Rural</option>
+          <option value="Urbano">Urbano</option>
+        </select>
+      </div>
+
+      <div class="filter-card">
+        <label for="f-alcantarillado">Alcantarillado</label>
+        <select id="f-alcantarillado">
+          <option value="TODOS">Todos (Si y No)</option>
+          <option value="Si">Si</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 2. Medidas de dispersión para ambas variables + representación gráfica -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Medidas de Dispersión (Metraje $X$ y Valor Económico $Y$)</span>
+        <span class="pill">Rango · Varianza · Desv. Estándar · CV</span>
+      </div>
+      <div class="disp-grid">
+        <div class="disp-tables">
+          <div class="sub-card">
+            <h3>Variable $X$: Metraje ($\text{m}^2$)</h3>
+            <div class="stat-row"><span>Rango ($\text{Máx} - \text{Mín}$):</span><span id="x-rango">--</span></div>
+            <div class="stat-row"><span>Varianza ($s_x^2$):</span><span id="x-var">--</span></div>
+            <div class="stat-row"><span>Desviación Estándar ($s_x$):</span><span id="x-sd">--</span></div>
+            <div class="stat-row"><span>Coeficiente de Variación ($CV_x$):</span><span id="x-cv">--</span></div>
+          </div>
+
+          <div class="sub-card">
+            <h3>Variable $Y$: Valor Económico ($\$$)</h3>
+            <div class="stat-row"><span>Rango ($\text{Máx} - \text{Mín}$):</span><span id="y-rango">--</span></div>
+            <div class="stat-row"><span>Varianza ($s_y^2$):</span><span id="y-var">--</span></div>
+            <div class="stat-row"><span>Desviación Estándar ($s_y$):</span><span id="y-sd">--</span></div>
+            <div class="stat-row"><span>Coeficiente de Variación ($CV_y$):</span><span id="y-cv">--</span></div>
+          </div>
+        </div>
+
+        <div class="chart-h" style="height: 230px;">
+          <canvas id="cvChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Covarianza y Correlación de Pearson -->
+    <section class="assoc-grid">
+      <div class="kpi-box blue">
+        <div class="kpi-lbl">Covarianza Muestral $\text{Cov}(X, Y)$</div>
+        <div class="kpi-val" id="cov-val">--</div>
+        <div class="kpi-txt" id="cov-interp">Calculando covarianza...</div>
+      </div>
+
+      <div class="kpi-box amber">
+        <div class="kpi-lbl">Coeficiente de Correlación de Pearson ($r$)</div>
+        <div class="kpi-val" id="r-val">--</div>
+        <div class="kpi-txt" id="r-interp">Calculando correlación...</div>
+      </div>
+    </section>
+
+    <!-- 5. Función de costo interactiva (theta_0 y theta_1) -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <span class="card-title">Función de Costo Interactiva · Modificación de $\theta_0$ y $\theta_1$</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="pill" id="mode-pill">Modo Óptimo (MCO)</span>
+          <div class="mode-btns">
+            <button type="button" class="btn-m active" id="btn-opt">Óptimo MCO</button>
+            <button type="button" class="btn-m" id="btn-sim">Simulación Manual</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="slider-card">
+          <div class="slider-top">
+            <label for="rng-t0">$\theta_0$ (Intercepto $\$$):</label>
+            <input type="number" id="num-t0" step="500" />
+          </div>
+          <input type="range" id="rng-t0" />
+          <div class="slider-sub">
+            <span id="hint-t0">Óptimo MCO: $0</span>
+            <span>Mueve verticalmente la recta</span>
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-top">
+            <label for="rng-t1">$\theta_1$ (Pendiente $\$/\text{m}^2$):</label>
+            <input type="number" id="num-t1" step="1" />
+          </div>
+          <input type="range" id="rng-t1" />
+          <div class="slider-sub">
+            <span id="hint-t1">Óptimo MCO: $0/m²</span>
+            <span>Ajusta la inclinación</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-rst" id="btn-reset">↺ Ir al Óptimo</button>
+      </div>
+    </section>
+
+    <!-- 4. Ecuación, pendiente, intercepto, R² y ECM -->
+    <section class="model-summary-grid">
+      <div class="kpi-box brown">
+        <div class="kpi-lbl">Regresión Lineal Simple ($\hat{y} = \theta_0 + \theta_1 x$)</div>
+        <div class="eq-box" id="eq-val">ŷ = 0 + 0x</div>
+        <div class="kpi-txt" id="params-val">Intercepto $\theta_0$: -- · Pendiente $\theta_1$: --</div>
+      </div>
+
+      <div class="kpi-box">
+        <div class="kpi-lbl">Error Medio Cuadrático ($ECM$) y Costo $J(\theta)$</div>
+        <div class="kpi-val" id="ecm-val">--</div>
+        <div class="kpi-txt" id="j-val">Costo $J(\theta_0, \theta_1)$: --</div>
+        <div class="formula-box">
+          $$ECM = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2 \quad ; \quad J(\theta) = \frac{1}{2n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2$$
+        </div>
+      </div>
+
+      <div class="kpi-box blue">
+        <div class="kpi-lbl">Coeficiente de Determinación ($R^2$)</div>
+        <div class="kpi-val" id="r2-val">--</div>
+        <div class="kpi-txt" id="r2-val-interp">Proporción de variabilidad explicada por el metraje.</div>
+      </div>
+    </section>
+
+    <!-- Gráficos: Dispersión + J(theta_0) + J(theta_1) -->
+    <section class="charts-3">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <span class="card-title">Diagrama de Dispersión y Recta Ajustada</span>
+          <span class="pill">$X$ vs. $Y$</span>
+        </div>
+        <div class="chart-h">
+          <canvas id="scatterCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <span class="card-title">Costo $J(\theta)$ vs. $\theta_0$</span>
+          <span class="pill" id="pill-t1-fixed">$\theta_1$ fijo</span>
+        </div>
+        <div class="chart-h">
+          <canvas id="cost0Canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <span class="card-title">Costo $J(\theta)$ vs. $\theta_1$</span>
+          <span class="pill" id="pill-t0-fixed">$\theta_0$ fijo</span>
+        </div>
+        <div class="chart-h">
+          <canvas id="cost1Canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Visualización de residuos y capacidad predictiva -->
+    <section class="card" style="margin-top:16px;">
+      <div class="card-head">
+        <span class="card-title">Visualización de Residuos ($e_i = y_i - \hat{y}_i$) y Capacidad Predictiva</span>
+        <span class="pill">Residuos frente a Metraje $X$</span>
+      </div>
+      <div class="residuals-2">
+        <div class="chart-h" style="height:260px;">
+          <canvas id="residCanvas"></canvas>
+        </div>
+        <div class="insight-box" id="pred-analysis">
+          Analizando residuos y capacidad predictiva...
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de valores reales vs calculados -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Detalle de Observaciones: $Y_{real}$ vs. $\hat{Y}_{calculado}$ y Residuos</span>
+        <span class="pill" id="count-pill">0 registros</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Parroquia</th>
+              <th>Zona</th>
+              <th>Alcant.</th>
+              <th class="num">Metraje $X$ ($\text{m}^2$)</th>
+              <th class="num">$Y_{real}$ ($\$$)</th>
+              <th class="num">$\hat{Y}_{calculado}$ ($\$$)</th>
+              <th class="num">Residuo ($Y - \hat{Y}$)</th>
+              <th class="num">Error $(Y - \hat{Y})^2$</th>
+            </tr>
+          </thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Conclusiones sustentadas -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Conclusiones Estadísticas del Análisis</span>
+        <span class="pill">Sustentadas en los resultados</span>
+      </div>
+      <ul class="conclusions-list" id="conclusions-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    // [id, parroquia, metraje, valor, valor_m2, rural_urbano, alcantarillado, servicios, topografia, url]
+    const DATA = [[1,"Tarqui",3485.0,169000.0,48.49,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-tarqui-sector-rosa-de-oro-145190050.html?n_src=Listado&n_pg=1&n_pos=1"],[2,"Tarqui",1333.0,95000.0,71.27,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-conjunto-privado.-a-15-minutos-de-146818628.html?n_src=Listado&n_pg=1&n_pos=2"],[3,"Tarqui",4243.0,45000.0,10.61,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-tarqui-sector-santa-rosa-145187571.html?n_src=Listado&n_pg=1&n_pos=3"],[4,"Tarqui",1000.0,63900.0,63.9,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-a-excelente-precio-a-minutos-de-cuenca.-147543653.html?n_src=Listado&n_pg=1&n_pos=6"],[5,"Tarqui",160.0,13500.0,84.38,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-de-oportunidad-en-ranco-alegre-en-148488506.html?n_src=Listado&n_pg=1&n_pos=7"],[6,"Tarqui",1860.0,55000.0,29.57,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein--terreno-en-venta-gran-oportunidad-de-inversion!-148491609.html?n_src=Listado&n_pg=1&n_pos=6"],[7,"Tarqui",3000.0,150000.0,50.0,"Rural","Si","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-chaullayacu-tarqui-147925705.html?n_src=Listado&n_pg=1&n_pos=7"],[8,"Tarqui",5454.0,165000.0,30.25,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-tarqui-sector-carmen-de-tarqui-147934775.html?n_src=Listado&n_pg=1&n_pos=8"],[9,"Tarqui",1600.0,192000.0,120.0,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-conjunto-exclusivo-zhucay-tarqui-146248529.html?n_src=Listado&n_pg=1&n_pos=9"],[10,"Tarqui",1431.0,78000.0,54.51,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein--tu-oportunidad-de-inversion-en-tarqui!-147677822.html?n_src=Listado&n_pg=1&n_pos=10"],[11,"Tarqui",1000.0,90000.0,90.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-sector-zhucay-146258397.html?n_src=Listado&n_pg=1&n_pos=11"],[12,"Tarqui",9500.0,330000.0,34.74,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-sector-tarqui-146249643.html?n_src=Listado&n_pg=1&n_pos=12"],[13,"Tarqui",6428.0,152675.0,23.75,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-terreno-en-zhucay-via-tutupali-148251743.html?n_src=Listado&n_pg=1&n_pos=13"],[14,"Tarqui",2256.0,82000.0,36.35,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-de-2-256-m-sup2--en-venta-tarqui-cuenca-147563107.html?n_src=Listado&n_pg=1&n_pos=14"],[15,"Tarqui",1841.0,82000.0,44.54,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-tarqui-146247399.html?n_src=Listado&n_pg=1&n_pos=15"],[16,"Tarqui",10000.0,330000.0,33.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-tarqui-venta-de-01-hectarea-de-terreno-con-casa-144969899.html?n_src=Listado&n_pg=1&n_pos=17"],[17,"Tarqui",9000.0,35000.0,3.89,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-en-tarqui-147583664.html?n_src=Listado&n_pg=1&n_pos=19"],[18,"Tarqui",1333.0,105000.0,78.77,"Rural","Si","Si","Irregular","https://casas.mitula.ec/adform/24301-256-7679-820d24509292-bea6-199352d-186d?page=1&pos=8&t_sec=1&t_pvid=63bd2bba-d412-4068-9781-3ea2d86a71d8&hd=false"],[19,"Tarqui",674.0,119000.0,176.56,"Rural","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-7d65-fcef3af9f134-192931a-852d-7025"],[20,"Tarqui",18000.0,630000.0,35.0,"Rural","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-f60e-9731ea95ab37-19b23ad-876f-7394"],[21,"Tarqui",3226.0,175000.0,54.25,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/veclcain-casa-en-venta.-63564314.html?n_src=Listado&n_pg=1&n_pos=42"],[22,"Tarqui",1200.0,78000.0,65.0,"Rural","Si","Si","Irregular","Terrenos de 1200 m² en Venta en El Sector de Tutupali Tarqui - Cuenca, Azuay - Plusvalía"],[23,"Tarqui",1000.0,75000.0,75.0,"Rural","Si","Si","Plano","En Venta Excelente Terreno en La Urbanización Sina, Azuay - Plusvalía"],[24,"Tarqui",26000.0,350000.0,13.46,"Rural","Si","Si","Plano","Propiedad Ganadera en Venta en Nero Yanasacha, Azuay - Plusvalía"],[25,"Tarqui",21000.0,220000.0,10.48,"Rural","Si","Si","Plano","En Tarqui Terreno Plano en Venta con Frente a La Vía, Azuay - Plusvalía"],[26,"Tarqui",20000.0,250000.0,12.5,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/veclhqin-tutupali-venta-de-02-ha-de-terreno-para-sembrios-o-141911057.html?n_src=Listado&n_pg=1&n_pos=26"],[27,"Tarqui",9000.0,35000.0,3.89,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-en-tarqui-147583664.html?n_src=Listado&n_pg=1&n_pos=27"],[28,"Tarqui",82000.0,269000.0,3.28,"Rural","Si","Si","Irregular","Hermoso Terreno en Tutupali Chico, Cerca del Sector de Tarqui, Azuay - Plusvalía"],[29,"Tarqui",80000.0,800000.0,10.0,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-venta-de-terreno-de-8-hectareas-con-bosque-de-pino-en-145054544.html?n_src=Listado&n_pg=1&n_pos=32"],[30,"Tarqui",13333.0,117000.0,8.78,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein--oportunidad-unica-en-tarqui!-terreno-en-urbanizacion-146996274.html?n_src=Listado&n_pg=1&n_pos=36"],[31,"Ricaurte",4700.0,168000.0,35.74,"Rural","Si","Si","Irregular","https://www.icasas.ec/propiedad/7e02-b30d-7180d836-a3eb219e95d3-1274"],[32,"Ricaurte",710.0,135000.0,190.14,"Rural","Si","Si","Plano","https://casas.mitula.ec/adform/24301-256-12ee-13889e575bb9-8139-13a720d0-5903?page=1&pos=22&t_sec=1&t_pvid=1e9f4ab5-1e41-44c1-9bc3-88e849586cd8&hd=false"],[33,"Ricaurte",357.0,67500.0,189.08,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-5825-e99fb94bc2c2-76c77d30-838d-120e"],[34,"Ricaurte",1400.0,174000.0,124.29,"Rural","No","No","Irregular","https://www.icasas.ec/propiedad/7bb3-991d-cc291116-1315f4a8cc81-1f8e"],[35,"Ricaurte",1640.0,2620400.0,1597.8,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/f9fe-a07a-66f9dace-52ee935977b-4fc6"],[36,"Ricaurte",430.0,185000.0,430.23,"Urbano","Si","Si","Plano","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-ricaurte-azuay-u4115034"],[37,"Ricaurte",3231.0,115000.0,35.59,"Rural","No","No","Irregular","https://www.icasas.ec/propiedad/271079"],[38,"Ricaurte",253.0,73000.0,288.54,"Urbano","Si","Si","Plano","https://www.icasas.ec/propiedad/4a1b-99d9-1990ccd-60fa46071a86-7ffd"],[39,"Ricaurte",669.0,74000.0,110.61,"Rural","No","Si","Plano","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-ricaurte-azuay-u5927767"],[40,"Ricaurte",2536.0,135000.0,53.23,"Rural","No","No","Plano","https://www.icasas.ec/propiedad/270470"],[41,"San Joaquin",406.0,128000.0,315.27,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-sector-san-joaquin-406-m-sup2-148313440.html?n_src=Listado&n_pg=1&n_pos=1"],[42,"San Joaquin",1000.0,168000.0,168.0,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-san-joaquin-146258381.html?n_src=Listado&n_pg=1&n_pos=2"],[43,"San Joaquin",1000.0,280000.0,280.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-cerca-al-tenis-club-en-venta-esquinero-148508293.html?n_src=Listado&n_pg=1&n_pos=3"],[44,"San Joaquin",1306.0,198000.0,151.61,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-lote-en-cuenca-sector-altos-de-san-joaquin-142879325.html?n_src=Listado&n_pg=1&n_pos=5"],[45,"San Joaquin",1740.0,97000.0,55.75,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta.-63574995.html?n_src=Listado&n_pg=1&n_pos=7"],[46,"San Joaquin",765.0,42000.0,54.9,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-grande-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2"],[47,"San Joaquin",1592.0,92520.0,58.12,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/veclcain-gran-oferta-de-terreno-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2"],[48,"San Joaquin",2400.0,138000.0,57.5,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/veclcain-mega-terreno-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2"],[49,"San Joaquin",710.3,42378.0,59.66,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-zona-residencial-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2"],[50,"San Joaquin",2100.0,120000.0,57.14,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-con-servicios-en-venta-san-joaquin-2.300-148295220.sc=&n_pg=1&n_pos=2"],[51,"San Joaquin",1250.0,181250.0,145.0,"Rural","Si","Si","Plano","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin"],[52,"San Joaquin",1015.0,147175.0,145.0,"Rural","Si","Si","Irregular","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin"],[53,"San Joaquin",1000.0,145000.0,145.0,"Rural","Si","Si","Plano","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin"],[54,"San Joaquin",1050.0,152250.0,145.0,"Rural","Si","Si","Irregular","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin"],[55,"San Joaquin",835.0,121075.0,145.0,"Rural","Si","Si","Irregular","https://www.mutualistaazuay.com/casa-propia/detalle-propiedad/unitid/405/detail/terrenos-desde-1000-m--san-joaquin"],[56,"San Joaquin",1436.0,398500.0,277.51,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-de-venta-en-urbanizacion-prado-rio-66758351.html?n_src=Listado&n_pg=1&n_pos=13"],[57,"San Joaquin",1661.0,260000.0,156.53,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-venta-en-zona-residencial-y-comercial-148426233.html?n_src=Listado&n_pg=1&n_pos=12"],[58,"San Joaquin",980.0,160000.0,163.27,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-san-jose-de-san-joaquin-63165425.html?n_src=Listado&n_pg=1&n_pos=11"],[59,"San Joaquin",1452.0,320000.0,220.39,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-exclusivo-sector:-san-joaquin-145197234.html?n_src=Listado&n_pg=1&n_pos=10"],[60,"San Joaquin",706.0,285000.0,403.68,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-en-san-joaquin-terreno-comercial-con-frente-a-la-145661359.html?n_src=Listado&n_pg=1&n_pos=8"],[61,"San Joaquin",602.0,128000.0,212.62,"Rural","Si","Si","Irregular","https://www.properati.com.ec/detalle/14032-32-e397-777eb7f01706-19aa1d2-8a9a-702e"],[62,"San Joaquin",28000.0,7700000.0,275.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-en-venta-con-frente-a-la-autopista-cerca-58923324.html?n_src=Listado&n_pg=1&n_pos=9&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[63,"San Joaquin",28000.0,4100000.0,146.43,"Rural","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-84f8-98ef40691d71-19ab70d-bd88-736d"],[64,"San Joaquin",975.0,175000.0,179.49,"Rural","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-6ccd-20b24c95fb71-192592f-88d7-7acf"],[65,"San Joaquin",2900.0,680000.0,234.48,"Rural","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-5416-f6d6992f0a34-fdd95193-81ca-3610"],[66,"San Joaquin",1100.0,140000.0,127.27,"Rural","Si","Si","Irregular","https://www.facebook.com/share/1EMXZUzSoC/?mibextid=wwXIfr"],[67,"San Joaquin",650.0,169000.0,260.0,"Rural","Si","No","Plano","https://www.facebook.com/share/1Bx2uGG2Wz/?mibextid=wwXIfr"],[68,"San Joaquin",2000.0,250000.0,125.0,"Rural","No","No","Plano","https://www.facebook.com/share/1FCKX8EHyq/?mibextid=wwXIfr"],[69,"San Joaquin",671.0,148000.0,220.57,"Rural","Si","Si","Plano","https://www.facebook.com/share/17mar8izST/?mibextid=wwXIfr"],[70,"San Joaquin",1000.0,180000.0,180.0,"Rural","No","No","Plano","https://www.facebook.com/share/1AJ3L9j8aG/?mibextid=wwXIfr"],[71,"Ricaurte",9000.0,290000.0,32.22,"Rural","Si","Si","Irregular","https://www.icasas.ec/propiedad/85f5-b5c8-1993b21-bc2f2400e660-7330"],[72,"Ricaurte",7743.0,1160000.0,149.81,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/5104-a1a4-1907584-288b53b05e0f-7f5a"],[73,"Ricaurte",941.0,175000.0,185.97,"Urbano","Si","Si","Plano","https://www.icasas.ec/propiedad/3cd9-9402-190757d-a80a2a4d38c0-726b"],[74,"Ricaurte",1600.0,118000.0,73.75,"Rural","No","No","Plano","https://www.icasas.ec/propiedad/964d-bcce-1964640-93160e2bb03b-7c3c"],[75,"Ricaurte",340.74,140000.0,410.87,"Urbano","Si","Si","Plano","https://www.icasas.ec/propiedad/214d-9a36-7d20c679-46bddc52f614-4cd5"],[76,"Ricaurte",2200.0,450000.0,204.55,"Rural","No","No","Irregular","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=1"],[77,"Ricaurte",941.0,175000.0,185.97,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=2"],[78,"Ricaurte",1500.0,220000.0,146.67,"Rural","No","No","Irregular","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=3"],[79,"Ricaurte",5724.0,890000.0,155.49,"Rural","No","No","Irregular","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=4"],[80,"Ricaurte",733.0,150000.0,204.64,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=5"],[81,"Ricaurte",2774.3,411500.0,148.33,"Rural","No","No","Irregular","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=6"],[82,"El Batan",2940.0,2940000.0,1000.0,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-e22c-73e97a495bd6-19ab6cc-8b19-75f1"],[83,"El Batan",968.0,185000.0,191.12,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-ae3-cce3e17d8da-19a8456-a618-70b9"],[84,"El Batan",404.0,225000.0,556.93,"Urbano","Si","Si","Irregular","https://www.properati.com.ec/detalle/14032-32-e60a-8c0cb0e5e29c-19935ba-98a6-739f"],[85,"El Batan",700.0,685000.0,978.57,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-a1-62357b9e59a0-19866bb-8057-70bc"],[86,"El Batan",4495.0,900000.0,200.22,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-116a-434f4a577c6f-bd95489f-8bcd-36f4"],[87,"Ricaurte",7743.0,1100000.0,142.06,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=7"],[88,"Ricaurte",1601.0,320000.0,199.88,"Rural","No","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=8"],[89,"Ricaurte",2532.0,700000.0,276.46,"Rural","No","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=9"],[90,"Ricaurte",1600.0,225000.0,140.62,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/704c-8910-197c791-7074bc6f241a-739f"],[91,"Ricaurte",240.0,49000.0,204.17,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=11"],[92,"Ricaurte",1300.0,390000.0,300.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=12"],[93,"Ricaurte",9500.0,290000.0,30.53,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=13"],[94,"Ricaurte",2301.0,655000.0,284.66,"Rural","Si","Si","Plano","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=14"],[95,"Ricaurte",1929.0,90000.0,46.66,"Rural","No","No","Irregular","https://www.plusvalia.com/venta/terrenos/azuay/cuenca/ricaurte?utm_source=google&utm_medium=cpc&utm_campaign=Pmax_Sale&gad_source=15"],[96,"El Batan",150.0,195000.0,1300.0,"Urbano","Si","Si","Plano","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"],[97,"El Batan",152.0,143000.0,940.79,"Urbano","Si","Si","Plano","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"],[98,"El Batan",147.0,135000.0,918.37,"Urbano","Si","Si","Plano","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"],[99,"El Batan",985.0,1000000.0,1015.23,"Urbano","Si","No","Plano","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"],[100,"El Batan",396.0,380000.0,959.6,"Urbano","Si","Si","Plano","https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"],[101,"El Valle",950.0,238000.0,250.53,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/9bd0-b983-1963b5a-403f65a5ad21-71f4"],[102,"El Valle",1980.0,157000.0,79.29,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-Plano-1.980-m-sup2--via-el-58846132.html?n_src=Listado&n_pg=1&n_pos=9"],[103,"El Valle",676.0,67000.0,99.11,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-de-676-m-sup2--en-venta-camino-al-valle-148148234.html?n_src=Listado&n_pg=1&n_pos=10"],[104,"El Valle",496.0,62000.0,125.0,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-el-valle-st3268-66566216.html?n_src=Listado&n_pg=1&n_pos=8"],[105,"El Valle",2307.54,148000.0,64.14,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-en-chilcapamba-con-servicios-basicos-148512012.html?n_src=Listado&n_pg=1&n_pos=7"],[106,"El Valle",1608.33,67000.0,41.66,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-1.608-m-sup2--sector-lagunas-del-sol-145154671.html?n_src=Listado&n_pg=1&n_pos=6"],[107,"El Valle",3098.0,240000.0,77.47,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-el-valle-cuenca-147637911.html?n_src=Listado&n_pg=1&n_pos=1"],[108,"El Valle",1553.09,105000.0,67.61,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-cuenca-sector-castilla-cruz-el-147931470.html?n_src=Listado&n_pg=1&n_pos=2"],[109,"El Valle",560.0,45000.0,80.36,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-venta-terreno-el-valle-cuenca.-147990274.html?n_src=Listado&n_pg=1&n_pos=3"],[110,"El Valle",2870.0,220000.0,76.66,"Rural","Si","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-con-excelente-vista-en-la-ciudad-de-cuenca-147113876.html?n_src=Listado&n_pg=1&n_pos=4"],[111,"El Valle",625.0,78000.0,124.8,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/4b46-9bcf-1994486-1f278074b236-787e"],[112,"El Valle",1047.0,48000.0,45.85,"Rural","Si","Si","Irregular","https://www.icasas.ec/propiedad/7b4e-bf01-19b353b-4d12773c7d15-7bd2"],[113,"El Valle",17946.0,89000.0,4.96,"Rural","No","No","Irregular","https://www.icasas.ec/propiedad/fa6b-9cbd-812426d7-e0f62b1c38e5-4e49"],[114,"El Valle",4300.0,320000.0,74.42,"Rural","Si","Si","Irregular","https://www.icasas.ec/propiedad/271436"],[115,"El Valle",1381.0,53000.0,38.38,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/271175"],[116,"El Valle",1700.0,120000.0,70.59,"Rural","No","No","Plano","https://www.icasas.ec/propiedad/57ad-890e-cd6a98c6-9e1f0273c7d6-3cc7"],[117,"El Valle",8800.0,530000.0,60.23,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/9f66-ab26-19981d4-cc7a3fe64d58-7a4c"],[118,"El Valle",1370.0,110000.0,80.29,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/270387"],[119,"El Valle",1560.0,120000.0,76.92,"Rural","No","No","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-amplio-terreno-en-venta-sector-las-lagunas-de-el-valle-t271/5129/"],[120,"El Valle",1980.0,178200.0,90.0,"Rural","Si","Si","Plano","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-bonito-terreno-Plano-1980m2-va%C2%ADa-el-valle-%24178200dlrs/4219/"],[121,"El Valle",1608.0,67000.0,41.67,"Rural","Si","Si","Plano","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-hermoso-terreno-en-venta-1608m2-sector-lagunas-del-sol-el-valle/6955/"],[122,"El Valle",983.32,79900.0,81.26,"Rural","No","No","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-terreno-en-venta-poloma-el-valle/7118/"],[123,"El Valle",520.0,48500.0,93.27,"Rural","Si","Si","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-vendo-sitio-en-el-valle/252/"],[124,"El Valle",644.0,79990.0,124.21,"Rural","No","Si","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-venta-de-lotes-en-chilcapamba-listo-para-construir/5336/"],[125,"El Valle",215.0,9900.0,46.05,"Rural","Si","Si","Irregular","https://www.fazwaz.com.ec/propiedad-e-Inmueble-venta/terreno-parcela-en-venta-en-valle-azuay-u4119549"],[126,"El Valle",6501.21,360000.0,55.37,"Rural","Si","Si","Plano","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-en-venta-amplio-terreno-en-el-sector-el-valle-cuenca/4350/"],[127,"El Valle",1320.0,105000.0,79.55,"Rural","Si","No","Plano","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-venta-de-terreno-%E2%80%93-sector-castilla-cruz-el-valle-2/4281/"],[128,"El Valle",1685.0,60770.0,36.07,"Rural","Si","Si","Irregular","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-venta-de-terreno-en-el-valle-cuenca-ecuador/2553/"],[129,"El Valle",2000.0,175000.0,87.5,"Rural","Si","Si","Irregular","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-el-valle-terreno-a-credito/1008/"],[130,"El Valle",983.23,79900.0,81.26,"Rural","No","Si","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-valle-terreno-en-venta-poloma-el-valle/7118/"],[131,"El Batan",1305.0,650000.0,498.08,"Urbano","Si","Si","Plano","https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false"],[132,"El Batan",985.0,270000.0,274.11,"Urbano","No","No","Plano","https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false"],[133,"El Batan",318.0,470000.0,1477.99,"Urbano","Si","Si","Plano","https://casas.trovit.com.ec/detail/46dc81a3-0a1d-3322-8ae5-2581facaa0e3?t_pvid=7ed5dd34-431e-46ad-afdc-0d1517182044&page=1&t_sec=1&pos=4&search_terms=bat%C3%A1n&origin=2&type=direct&trovit_type=10&search_terms=bat%C3%A1n"],[134,"El Batan",210.0,161000.0,766.67,"Urbano","No","No","Plano","https://casas.trovit.com.ec/detail/01951ea4-7c2e-73e7-9e66-1fe80b0d842a?t_pvid=7ed5dd34-431e-46ad-afdc-0d1517182044&page=1&t_sec=1&pos=5&search_terms=bat%C3%A1n&origin=2&type=direct&trovit_type=10&search_terms=bat%C3%A1n"],[135,"El Batan",294.0,230000.0,782.31,"Urbano","Si","Si","Plano","https://www.facebook.com/groups/gringo.cuenca/posts/2157998864607089/"],[136,"San Joaquin",453.0,180000.0,397.35,"Urbano","Si","Si","Irregular","Terreno en venta en El Batán | PROPERATI"],[137,"San Joaquin",350.0,130000.0,371.43,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-6ff4-65905dd29f2a-19707a5-b161-7442"],[138,"San Joaquin",4495.0,900000.0,200.22,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-116a-434f4a577c6f-bd95489f-8bcd-36f4"],[139,"San Joaquin",570.0,295000.0,517.54,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-57d9-7ab2379e4ec0-578c045b-b05f-49a4"],[140,"San Joaquin",1800.0,52000.0,28.89,"Urbano","Si","Si","Plano","https://www.properati.com.ec/detalle/14032-32-9ea4-7bcb3044d46d-fe729d6b-90b4-30ed"],[141,"El Batan",570.0,295000.0,517.54,"Urbano","Si","No","Plano","https://www.icasas.ec/propiedad/583f-b0c5-578c04c1-7ab2379e4f26-4a0a"],[142,"El Batan",432.0,125000.0,289.35,"Urbano","Si","Si","Plano","https://www.icasas.ec/propiedad/8755-b8b1-5b704e83-e295e6b26b98-4c8e"],[143,"El Batan",2468.0,475000.0,192.46,"Rural","No","No","Plano","https://www.properati.com.ec/detalle/14032-32-dd54-2f17271edb85-79b360b3-92d0-3958"],[144,"El Batan",246.0,179000.0,727.64,"Urbano","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/veclcain-bonita-villa-en-venta-sector-coliseo-mayor-cuenca-63048762.html?n_src=Listado&n_pg=1&n_pos=10"],[145,"El Batan",283.0,350000.0,1236.75,"Urbano","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/veclcain-casa-el-batan-147253188.html?n_src=Listado&n_pg=1&n_pos=15"],[146,"Turi",1600.0,192000.0,120.0,"Rural","Si","No","Irregular","https://www.icasas.ec/propiedad/eeed-ad77-190757f-33ea5588d7ee-7511"],[147,"Turi",6920.0,400000.0,57.8,"Rural","No","Si","Irregular","https://www.icasas.ec/propiedad/2c8-aa9e-197f5ca-14c526ad14-7605"],[148,"Turi",5600.0,550000.0,98.21,"Urbano","No","No","Irregular","https://casas.mitula.ec/adform/24301-256-7260-88423db469b3-bd1a-197d7ad-8197?page=1&pos=1&t_sec=1&t_pvid=d78113e6-1dff-4513-aa8e-94caab3c0e80&hd=false"],[149,"Turi",240.0,20000.0,83.33,"Urbano","No","No","Plano","https://casas.mitula.ec/adform/24301-256-49af-10845bfa3a1a-c06d-90ff907a-7c25?page=1&pos=18&t_sec=1&t_pvid=d78113e6-1dff-4513-aa8e-94caab3c0e80&hd=false"],[150,"Turi",246.25,38000.0,154.31,"Rural","No","Si","Plano","https://www.multicasainmobiliaria.com/inmuebles/terrenos-lotes-venta-azuay-cuenca-turi-venta-de-terreno-en-turi-cuenca-ecuador/2615/"],[151,"Turi",375.0,30000.0,80.0,"Rural","No","No","Irregular","https://www.acbir-azuay.com/inmuebles/terrenos-lotes-venta-cuenca-turi-terrenos-de-venta-en-turi/4044/"],[152,"Turi",1749.0,310000.0,177.24,"Rural","No","No","Irregular","https://www.icasas.ec/propiedad/6f50-a287-19a1c53-6f38c0d910c9-7469"],[153,"Turi",462.0,20000.0,43.29,"Urbano","Si","Si","Plano","https://www.icasas.ec/propiedad/7bab-bff3-90ff9000-10845bfa39a0-4935"],[154,"Turi",1500.0,42000.0,28.0,"Rural","Si","Si","Plano","https://casas.mitula.ec/adform/24301-256-7547-b75688abec48-826e-19172b6-8d5a?page=1&pos=2&t_sec=1&t_pvid=b607008f-9d3f-461c-8721-4d688e8286f1&hd=false"],[155,"Turi",1900.0,35000.0,18.42,"Rural","No","No","Irregular","https://casas.mitula.ec/adform/24301-256-7101-e484f4b05b22-9d4d-19172d6-6151?page=1&pos=3&t_sec=1&t_pvid=b607008f-9d3f-461c-8721-4d688e8286f1&hd=false"],[156,"Turi",766.0,160000.0,208.88,"Rural","Si","Si","Plano","venta Terreno Residencial en Turi, Cuenca (BRC21783)- icasas.ec"],[157,"Turi",224.0,28500.0,127.23,"Rural","No","Si","Irregular","https://www.icasas.ec/propiedad/cbc0-83c4-c4559e38-1b4b827d58d7-49c5"],[158,"Turi",2812.0,450000.0,160.03,"Rural","No","Si","Irregular","https://www.icasas.ec/propiedad/270965"],[159,"Turi",670.0,52000.0,77.61,"Rural","No","Si","Irregular","https://www.icasas.ec/propiedad/a942-93fe-19978fa-90ea7325aebc-787d"],[160,"Turi",240.0,20000.0,83.33,"Rural","No","Si","Irregular","https://www.icasas.ec/propiedad/7bab-bff3-90ff9000-10845bfa39a0-4935"],[161,"Turi",5000.0,250000.0,50.0,"Rural","No","Si","Plano","https://www.icasas.ec/propiedad/142f-bcab-1907580-de6360a38b62-7732"],[162,"Turi",769.88,84000.0,109.11,"Rural","Si","Si","Plano","https://www.icasas.ec/propiedad/f7c8-8ac8-1991164-53cd148e0c45-7109"],[163,"Turi",598.94,164000.0,273.82,"Rural","No","No","Plano","https://www.icasas.ec/propiedad/77f9-a664-19a9eb8-bcf78cbf9d8c-77db"],[164,"Turi",1800.0,640000.0,355.56,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-hermoso-terreno-en-venta-la-autopista-146247899.html?n_src=Listado&n_pg=1&n_pos=1"],[165,"Turi",293.0,75000.0,255.97,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-a-poca-distancia-del-mirador-de-turi-147761833.html?n_src=Listado&n_pg=1&n_pos=5"],[166,"Santa Isabel",213.0,16036.0,75.29,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-9-14-145777469.html?n_src=Listado&n_pg=1&n_pos=1"],[167,"Santa Isabel",315.0,20265.0,64.33,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-6-18-145777305.html?n_src=Listado&n_pg=1&n_pos=2"],[168,"Santa Isabel",207.0,20265.0,97.9,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-6-19-145777368.html?n_src=Listado&n_pg=1&n_pos=3"],[169,"Santa Isabel",1230.4,25000.0,20.32,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-paz-de-portovelo-yunguilla-146455477.html?n_src=Listado&n_pg=1&n_pos=4"],[170,"Santa Isabel",336.0,25200.0,75.0,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-5-1-3-145780382.html?n_src=Listado&n_pg=1&n_pos=5"],[171,"Santa Isabel",345.0,25939.0,75.19,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-145777503.html?n_src=Listado&n_pg=1&n_pos=6"],[172,"Santa Isabel",345.0,26483.0,76.76,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-5-1-1-145780223.html?n_src=Listado&n_pg=1&n_pos=8"],[173,"Santa Isabel",361.0,27097.0,75.06,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-venta-santa-isabel-azuay-centro-5-1-1-145780223.html?n_src=Listado&n_pg=1&n_pos=8"],[174,"Santa Isabel",454.0,34056.0,75.01,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-sector-san-juan-santa-isabel-8-1-145739259.html?n_src=Listado&n_pg=1&n_pos=9"],[175,"Santa Isabel",958.0,45000.0,46.97,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lote-en-yunguilla-a-pocos-m-de-la-via-147945498.html?n_src=Listado&n_pg=1&n_pos=10"],[176,"Santa Isabel",1247.0,47000.0,37.69,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-san-antonio-yunguilla-147434506.html?n_src=Listado&n_pg=1&n_pos=11"],[177,"Santa Isabel",1060.0,47697.0,45.0,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-de-terreno-en-venta-en-catavina-148267647.html?n_src=Listado&n_pg=1&n_pos=12"],[178,"Santa Isabel",2758.0,48000.0,17.4,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-en-venta-terreno-de-2758-en-yunguilla-san-nicolas-147541669.html?n_src=Listado&n_pg=1&n_pos=13"],[179,"Santa Isabel",4200.0,48500.0,11.55,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-de-venta-sector-rircay-yunguilla-t467-147655569.html?n_src=Listado&n_pg=1&n_pos=14"],[180,"Santa Isabel",3517.0,59789.0,17.0,"Rural","No","Si","Irregular","http://plusvalia.com/propiedades/clasificado/vecltein-hermosos-lotes-en-venta-en-yungilla-146258351.html?n_src=Listado&n_pg=1&n_pos=15"],[181,"Santa Isabel",4005.0,56070.0,14.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-espectaculares-terrenos-en-venta.-en-la-mejor-zona-63843968.html?n_src=Listado&n_pg=1&n_pos=16"],[182,"Santa Isabel",1956.0,58960.0,30.14,"Rural","No","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-3-lotes-de-terreno-en-yunguilla-sector-los-147927057.html?n_src=Listado&n_pg=1&n_pos=17"],[183,"Santa Isabel",2500.0,75000.0,30.0,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-Plano-de-venta-sector-yunguilla-t409-147791738.html?n_src=Listado&n_pg=1&n_pos=18"],[184,"Santa Isabel",2522.0,75664.0,30.0,"Rural","Si","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-de-venta-en-yunguilla-azuay-sector-parque-143422301.html?n_src=Listado&n_pg=1&n_pos=19"],[185,"Santa Isabel",1766.0,76000.0,43.04,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-lote-en-yunguilla-sector-san-antonio-147434789.html?n_src=Listado&n_pg=1&n_pos=20"],[186,"Santa Isabel",1597.0,130000.0,81.4,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-con-casa-de-eventos-yunguilla-147633238.html?n_src=Listado&n_pg=1&n_pos=24&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[187,"Santa Isabel",1969.0,118146.0,60.0,"Rural","No","No","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-lotes-en-venta-con-todas-las-obras-en-yunguilla-143826861.html?n_src=Listado&n_pg=1&n_pos=23&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[188,"Santa Isabel",9691.0,115000.0,11.87,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-sector-lentag-yunguilla-146981103.html?n_src=Listado&n_pg=1&n_pos=22&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[189,"Santa Isabel",5000.0,90000.0,18.0,"Rural","No","No","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-yunguilla-a-$18-el-m-sup2-146994925.html?n_src=Listado&n_pg=1&n_pos=21&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[190,"Santa Isabel",3009.0,144990.0,48.19,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-se-vende-lote-en-yunguilla-sector-san-antonio-147434789.html?n_src=Listado&n_pg=1&n_pos=20&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[191,"Santa Isabel",4200.0,48500.0,11.55,"Rural","Si","Si","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein-amplio-terreno-de-venta-sector-rircay-yunguilla-t467-147655569.html?n_src=Listado&n_pg=1&n_pos=32&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[192,"Santa Isabel",6660.0,150000.0,22.52,"Rural","No","No","Irregular","https://www.plusvalia.com/propiedades/clasificado/vecltein--terreno-en-venta-en-yunguilla!-zona-de-alta-plusvalia-146919442.html?n_src=Listado&n_pg=1&n_pos=31&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[193,"Santa Isabel",5000.0,90000.0,18.0,"Rural","No","No","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-terreno-en-yunguilla-a-$18-el-m-sup2-146994925.html?n_src=Listado&n_pg=1&n_pos=30&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[194,"Santa Isabel",1956.0,58860.0,30.09,"Rural","No","No","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-vendo-3-lotes-de-terreno-en-yunguilla-sector-los-147927057.html?n_src=Listado&n_pg=1&n_pos=29&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"],[195,"Santa Isabel",5000.0,250000.0,50.0,"Rural","No","Si","Plano","https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-exclusivo-en-venta-5.000-m-sup2--lotizable-la-147931364.html?n_src=Listado&n_pg=1&n_pos=28&utm_source=share&utm_medium=copyLink&utm_campaign=property_share"]];
+
+    const fParroquia = document.getElementById("f-parroquia");
+    const fZona = document.getElementById("f-zona");
+    const fAlcant = document.getElementById("f-alcantarillado");
+
+    const btnOpt = document.getElementById("btn-opt");
+    const btnSim = document.getElementById("btn-sim");
+    const btnReset = document.getElementById("btn-reset");
+    const rngT0 = document.getElementById("rng-t0");
+    const rngT1 = document.getElementById("rng-t1");
+    const numT0 = document.getElementById("num-t0");
+    const numT1 = document.getElementById("num-t1");
+
+    let manualMode = false;
+    let optModel = null;
+    let filtered = [];
+
+    let cvChart = null;
+    let scatterChart = null;
+    let cost0Chart = null;
+    let cost1Chart = null;
+    let residChart = null;
+
+    function fmt(n, d = 2) {
+      return Number(n).toLocaleString("es-EC", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+      });
+    }
+
+    function fmtSci(n) {
+      if (Math.abs(n) >= 1e12) return (n / 1e12).toFixed(2) + " × 10¹²";
+      if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + " × 10⁹";
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + " × 10⁶";
+      return fmt(n, 2);
+    }
+
+    function calcDispersion(arr) {
+      const n = arr.length;
+      const min = Math.min(...arr);
+      const max = Math.max(...arr);
+      const rango = max - min;
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      const sqDiffs = arr.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+      const variance = n > 1 ? sqDiffs / (n - 1) : 0;
+      const sd = Math.sqrt(variance);
+      const cv = mean !== 0 ? (sd / Math.abs(mean)) * 100 : 0;
+      return { n, min, max, rango, mean, variance, sd, cv };
+    }
+
+    function fitRegression(rows) {
+      const n = rows.length;
+      if (n < 2) return null;
+
+      const xs = rows.map(r => r[2]);
+      const ys = rows.map(r => r[3]);
+      const dispX = calcDispersion(xs);
+      const dispY = calcDispersion(ys);
+
+      let sumXY = 0;
+      for (let i = 0; i < n; i++) {
+        sumXY += (xs[i] - dispX.mean) * (ys[i] - dispY.mean);
+      }
+
+      const cov = sumXY / (n - 1);
+      const sxx = dispX.variance * (n - 1);
+      const syy = dispY.variance * (n - 1);
+      if (sxx === 0) return null;
+
+      const theta1 = sumXY / sxx;
+      const theta0 = dispY.mean - theta1 * dispX.mean;
+      const r = (sxx > 0 && syy > 0) ? (sumXY / Math.sqrt(sxx * syy)) : 0;
+
+      return evaluateModel(rows, theta0, theta1, theta0, theta1, r, cov, dispX, dispY);
+    }
+
+    function evaluateModel(rows, theta0, theta1, optTheta0, optTheta1, r, cov, dispX, dispY) {
+      const n = rows.length;
+      const xs = rows.map(r => r[2]);
+      const ys = rows.map(r => r[3]);
+
+      let sse = 0;
+      let sst = 0;
+      const items = rows.map(row => {
+        const yCalc = theta0 + theta1 * row[2];
+        const resid = row[3] - yCalc;
+        const sqErr = resid * resid;
+        sse += sqErr;
+        sst += Math.pow(row[3] - dispY.mean, 2);
+        return { row, yCalc, resid, sqErr };
+      });
+
+      const mse = sse / n;
+      const jCost = sse / (2 * n);
+      const rmse = Math.sqrt(mse);
+      const r2 = manualMode ? (sst > 0 ? 1 - (sse / sst) : 0) : (r * r);
+
+      return {
+        n, xs, ys, dispX, dispY, cov, r, r2,
+        theta0, theta1, optTheta0, optTheta1,
+        mse, jCost, rmse, items
+      };
+    }
+
+    function renderDispersion(model) {
+      const { dispX, dispY } = model;
+
+      document.getElementById("x-rango").textContent = `${fmt(dispX.rango, 2)} m²`;
+      document.getElementById("x-var").textContent = fmtSci(dispX.variance);
+      document.getElementById("x-sd").textContent = `${fmt(dispX.sd, 2)} m²`;
+      document.getElementById("x-cv").textContent = `${fmt(dispX.cv, 2)}%`;
+
+      document.getElementById("y-rango").textContent = `$${fmt(dispY.rango, 2)}`;
+      document.getElementById("y-var").textContent = fmtSci(dispY.variance);
+      document.getElementById("y-sd").textContent = `$${fmt(dispY.sd, 2)}`;
+      document.getElementById("y-cv").textContent = `${fmt(dispY.cv, 2)}%`;
+
+      if (cvChart) cvChart.destroy();
+      cvChart = new Chart(document.getElementById("cvChart"), {
+        type: "bar",
+        data: {
+          labels: ["Metraje X (m²)", "Valor Económico Y ($)"],
+          datasets: [{
+            label: "Coeficiente de Variación (%)",
+            data: [dispX.cv, dispY.cv],
+            backgroundColor: ["#3b6ea5", "#8ea656"],
+            borderColor: ["#284d75", "#657838"],
+            borderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 120 },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `CV: ${fmt(c.raw, 2)}%` } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: "Coeficiente de Variación (%)" }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAssociation(model) {
+      const { cov, r } = model;
+      document.getElementById("cov-val").textContent = fmtSci(cov);
+      document.getElementById("cov-interp").textContent = cov > 0
+        ? "Covarianza positiva: en promedio, a mayor metraje tiende a corresponder un mayor valor económico."
+        : cov < 0
+          ? "Covarianza negativa: a mayor metraje tiende a corresponder un menor valor económico en este filtro."
+          : "Covarianza nula: no se observa covariación lineal entre ambas variables.";
+
+      document.getElementById("r-val").textContent = fmt(r, 4);
+      const absR = Math.abs(r);
+      const dir = r >= 0 ? "positiva" : "negativa";
+      let fuerza = "débil";
+      if (absR >= 0.85) fuerza = "muy fuerte";
+      else if (absR >= 0.65) fuerza = "moderada-alta";
+      else if (absR >= 0.40) fuerza = "moderada";
+
+      document.getElementById("r-interp").textContent =
+        `Correlación lineal ${dir} ${fuerza} ($r = ${fmt(r, 4)}$) entre metraje y valor.`;
+    }
+
+    function renderScatter(model) {
+      if (scatterChart) scatterChart.destroy();
+      const minX = Math.min(...model.xs);
+      const maxX = Math.max(...model.xs);
+
+      const datasets = [
+        {
+          label: "Observaciones (Y real)",
+          data: model.items.map(it => ({ x: it.row[2], y: it.row[3], id: it.row[0], p: it.row[1] })),
+          backgroundColor: "rgba(124, 92, 75, 0.78)",
+          borderColor: "#5b4133",
+          pointRadius: 5
+        },
+        {
+          type: "line",
+          label: manualMode ? "Recta Simulada (Ŷ)" : "Recta Óptima MCO (Ŷ)",
+          data: [
+            { x: minX, y: model.theta0 + model.theta1 * minX },
+            { x: maxX, y: model.theta0 + model.theta1 * maxX }
+          ],
+          borderColor: manualMode ? "#2f855a" : "#c53030",
+          backgroundColor: manualMode ? "#2f855a" : "#c53030",
+          borderWidth: 2.5,
+          pointRadius: 0
+        }
+      ];
+
+      if (manualMode) {
+        datasets.push({
+          type: "line",
+          label: "Referencia Óptima MCO",
+          data: [
+            { x: minX, y: model.optTheta0 + model.optTheta1 * minX },
+            { x: maxX, y: model.optTheta0 + model.optTheta1 * maxX }
+          ],
+          borderColor: "rgba(197, 48, 48, 0.55)",
+          borderDash: [6, 5],
+          borderWidth: 2,
+          pointRadius: 0
+        });
+      }
+
+      scatterChart = new Chart(document.getElementById("scatterCanvas"), {
+        type: "scatter",
+        data: { datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 100 },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: c => c.datasetIndex === 0
+                  ? `ID ${c.raw.id} (${c.raw.p}): ${fmt(c.raw.x, 0)} m² → $${fmt(c.raw.y, 0)}`
+                  : `${c.dataset.label}: ${fmt(c.raw.x, 0)} m² → $${fmt(c.raw.y, 0)}`
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "Metraje X (m²)" } },
+            y: { title: { display: true, text: "Valor Económico Y ($)" } }
+          }
+        }
+      });
+    }
+
+    function renderCostCurves(model) {
+      const { n, xs, ys, theta0, theta1, optTheta0, optTheta1 } = model;
+      document.getElementById("pill-t1-fixed").textContent = `θ₁ = $${fmt(theta1, 1)}/m² fijo`;
+      document.getElementById("pill-t0-fixed").textContent = `θ₀ = $${fmt(theta0, 0)} fijo`;
+
+      const steps = 40;
+      const span0 = Math.max(Math.abs(optTheta0) * 1.4, Math.abs(theta0 - optTheta0) * 1.4, model.rmse * 0.9, 25000);
+      const pts0 = [];
+      for (let k = -steps; k <= steps; k++) {
+        const t0 = optTheta0 + (k / steps) * span0;
+        let sse = 0;
+        for (let i = 0; i < n; i++) {
+          const d = (t0 + theta1 * xs[i]) - ys[i];
+          sse += d * d;
+        }
+        pts0.push({ x: t0, y: sse / (2 * n) });
+      }
+
+      let sse0 = 0;
+      for (let i = 0; i < n; i++) {
+        const d = (theta0 + theta1 * xs[i]) - ys[i];
+        sse0 += d * d;
+      }
+
+      if (cost0Chart) cost0Chart.destroy();
+      cost0Chart = new Chart(document.getElementById("cost0Canvas"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              type: "line",
+              label: "J(θ₀)",
+              data: pts0,
+              borderColor: "#3b6ea5",
+              backgroundColor: "rgba(59, 110, 165, 0.14)",
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.2
+            },
+            {
+              label: manualMode ? "θ₀ Actual" : "θ₀ Óptimo",
+              data: [{ x: theta0, y: sse0 / (2 * n) }],
+              backgroundColor: manualMode ? "#2f855a" : "#c53030",
+              borderColor: "#ffffff",
+              borderWidth: 2,
+              pointRadius: 7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 100 },
+          plugins: {
+            tooltip: { callbacks: { label: c => `θ₀ = $${fmt(c.raw.x, 0)} → J = ${fmtSci(c.raw.y)}` } }
+          },
+          scales: {
+            x: { type: "linear", title: { display: true, text: "θ₀ (Intercepto)" }, ticks: { maxTicksLimit: 6, callback: v => fmt(v, 0) } },
+            y: { title: { display: true, text: "Costo J(θ₀)" }, ticks: { callback: v => fmtSci(v) } }
+          }
+        }
+      });
+
+      const span1 = Math.max(Math.abs(optTheta1) * 1.4, Math.abs(theta1 - optTheta1) * 1.4, 35);
+      const pts1 = [];
+      for (let k = -steps; k <= steps; k++) {
+        const t1 = optTheta1 + (k / steps) * span1;
+        let sse = 0;
+        for (let i = 0; i < n; i++) {
+          const d = (theta0 + t1 * xs[i]) - ys[i];
+          sse += d * d;
+        }
+        pts1.push({ x: t1, y: sse / (2 * n) });
+      }
+
+      let sse1 = 0;
+      for (let i = 0; i < n; i++) {
+        const d = (theta0 + theta1 * xs[i]) - ys[i];
+        sse1 += d * d;
+      }
+
+      if (cost1Chart) cost1Chart.destroy();
+      cost1Chart = new Chart(document.getElementById("cost1Canvas"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              type: "line",
+              label: "J(θ₁)",
+              data: pts1,
+              borderColor: "#7c5c4b",
+              backgroundColor: "rgba(142, 166, 86, 0.22)",
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.2
+            },
+            {
+              label: manualMode ? "θ₁ Actual" : "θ₁ Óptimo",
+              data: [{ x: theta1, y: sse1 / (2 * n) }],
+              backgroundColor: manualMode ? "#2f855a" : "#c53030",
+              borderColor: "#ffffff",
+              borderWidth: 2,
+              pointRadius: 7
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 100 },
+          plugins: {
+            tooltip: { callbacks: { label: c => `θ₁ = $${fmt(c.raw.x, 1)}/m² → J = ${fmtSci(c.raw.y)}` } }
+          },
+          scales: {
+            x: { type: "linear", title: { display: true, text: "θ₁ (Pendiente $/m²)" }, ticks: { maxTicksLimit: 6, callback: v => fmt(v, 0) } },
+            y: { title: { display: true, text: "Costo J(θ₁)" }, ticks: { callback: v => fmtCompact(v) } }
+          }
+        }
+      });
+    }
+
+    function fmtCompact(n) {
+      if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + " × 10⁹";
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + " × 10⁶";
+      return fmt(n, 2);
+    }
+
+    function renderResidualsAndConclusions(model) {
+      if (residChart) residChart.destroy();
+
+      const minX = Math.min(...model.xs);
+      const maxX = Math.max(...model.xs);
+
+      residChart = new Chart(document.getElementById("residCanvas"), {
+        type: "scatter",
+        data: {
+          datasets: [
+            {
+              label: "Residuo (Y real − Ŷ)",
+              data: model.items.map(it => ({ x: it.row[2], y: it.resid, id: it.row[0] })),
+              backgroundColor: "rgba(59, 110, 165, 0.75)",
+              borderColor: "#284d75",
+              pointRadius: 5
+            },
+            {
+              type: "line",
+              label: "Residuo = 0",
+              data: [{ x: minX, y: 0 }, { x: maxX, y: 0 }],
+              borderColor: "#c53030",
+              borderDash: [5, 5],
+              borderWidth: 2,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 100 },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: c => c.datasetIndex === 0
+                  ? `ID ${c.raw.id} (${fmt(c.raw.x, 0)} m²): residuo = $${fmt(c.raw.y, 0)}`
+                  : "Línea de residuo nulo"
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: "Metraje X (m²)" } },
+            y: { title: { display: true, text: "Residuo ($)" } }
+          }
+        }
+      });
+
+      const posCount = model.items.filter(it => it.resid >= 0).length;
+      const negCount = model.n - posCount;
+      const maxAbsResid = Math.max(...model.items.map(it => Math.abs(it.resid)));
+
+      document.getElementById("pred-analysis").innerHTML =
+        `<strong>Análisis de Residuos y Capacidad Predictiva:</strong><br/>` +
+        `• Se obtienen <strong>${posCount}</strong> residuos positivos (terrenos cuyo valor real supera lo estimado por la recta) y <strong>${negCount}</strong> negativos (por debajo de la estimación).<br/>` +
+        `• El error cuadrático medio es $ECM = <strong>${fmtSci(model.mse)}</strong>$ ($RMSE = <strong>$${fmt(model.rmse, 0)}</strong>$) y el mayor residuo absoluto alcanza <strong>$${fmt(maxAbsResid, 0)}</strong>.<br/>` +
+        `• Con un $R^2 = <strong>${fmt(model.r2 * 100, 2)}%</strong>$, el metraje aporta una guía inicial de valoración, pero existen diferencias relevantes asociadas a ubicación urbana/rural, topografía y servicios.`;
+
+      const cList = document.getElementById("conclusions-list");
+      cList.innerHTML = `
+        <li><strong>Dispersión de las variables:</strong> El metraje presenta un coeficiente de variación de <strong>${fmt(model.dispX.cv, 2)}%</strong> (rango de ${fmt(model.dispX.rango, 0)} m²) y el valor económico un CV de <strong>${fmt(model.dispY.cv, 2)}%</strong> (rango de $${fmt(model.dispY.rango, 0)}), evidenciando heterogeneidad en el tamaño y precio de los lotes.</li>
+        <li><strong>Asociación lineal:</strong> La covarianza muestral es $\\text{Cov}(X,Y) = <strong>${fmtSci(model.cov)}</strong>$ y el coeficiente de Pearson es $r = <strong>${fmt(model.r, 4)}</strong>$, lo que resume la dirección e intensidad de la relación lineal entre superficie y precio.</li>
+        <li><strong>Modelo y optimización ($\theta_0, \theta_1$):</strong> El modelo ajustado es $\\hat{y} = ${fmt(model.theta0, 2)} ${model.theta1 >= 0 ? "+" : "-"} ${fmt(Math.abs(model.theta1), 2)}x$, con $R^2 = <strong>${fmt(model.r2 * 100, 2)}%</strong>$ y $ECM = <strong>${fmtSci(model.mse)}</strong>$. Al modificar $\\theta_0$ o $\\theta_1$ manualmente, el costo $J(\\theta)$ aumenta respecto al mínimo obtenido por Mínimos Cuadrados Ordinarios.</li>
+        <li><strong>Precisión predictiva:</strong> Aunque el metraje influye en el precio total, la dispersión residual indica que para una tasación más precisa conviene complementar el modelo lineal simple con variables de localización y urbanización.</li>
+      `;
+    }
+
+    function syncControls(model) {
+      const t0 = model.optTheta0;
+      const t1 = model.optTheta1;
+      const span0 = Math.max(Math.abs(t0) * 1.4, model.rmse * 1.2, 45000);
+      const span1 = Math.max(Math.abs(t1) * 1.4, 75);
+
+      rngT0.min = Math.round(t0 - span0);
+      rngT0.max = Math.round(t0 + span0);
+      rngT0.step = Math.max(10, Math.round(span0 / 200));
+      rngT0.value = t0.toFixed(2);
+      numT0.value = t0.toFixed(2);
+
+      rngT1.min = Math.round(t1 - span1);
+      rngT1.max = Math.round(t1 + span1);
+      rngT1.step = Math.max(0.5, Number((span1 / 200).toFixed(2)));
+      rngT1.value = t1.toFixed(2);
+      numT1.value = t1.toFixed(2);
+
+      document.getElementById("hint-t0").textContent = `Óptimo MCO: $${fmt(t0, 2)}`;
+      document.getElementById("hint-t1").textContent = `Óptimo MCO: $${fmt(t1, 2)}/m²`;
+    }
+
+    function setMode(isManual) {
+      manualMode = isManual;
+      btnOpt.classList.toggle("active", !isManual);
+      btnSim.classList.toggle("active", isManual);
+
+      const pill = document.getElementById("mode-pill");
+      if (isManual) {
+        pill.textContent = "Modo Simulación Manual";
+        pill.classList.add("manual");
+      } else {
+        pill.textContent = "Modo Óptimo (MCO)";
+        pill.classList.remove("manual");
+        if (optModel) {
+          syncControls(optModel);
+          renderAll(optModel);
+        }
+      }
+    }
+
+    function renderAll(model) {
+      renderDispersion(model);
+      renderAssociation(model);
+
+      const sign = model.theta1 >= 0 ? "+" : "-";
+      document.getElementById("eq-val").textContent =
+        `ŷ = ${fmt(model.theta0, 2)} ${sign} ${fmt(Math.abs(model.theta1), 2)}x`;
+      document.getElementById("params-val").innerHTML =
+        `Intercepto $\\theta_0$: <strong>$${fmt(model.theta0, 2)}</strong> · Pendiente $\\theta_1$: <strong>$${fmt(model.theta1, 2)}/m²</strong>`;
+
+      document.getElementById("ecm-val").textContent = fmtSci(model.mse);
+      document.getElementById("j-val").innerHTML =
+        `Costo $J(\\theta_0, \\theta_1)$: <strong>${fmtSci(model.jCost)}</strong> · $RMSE$: <strong>$${fmt(model.rmse, 2)}</strong>`;
+
+      document.getElementById("r2-val").textContent = `${fmt(model.r2 * 100, 2)}%`;
+      document.getElementById("r2-val-interp").textContent = manualMode
+        ? "Bondad de ajuste del modelo simulado respecto a la media."
+        : `El ${fmt(model.r2 * 100, 2)}% de la variación en el valor económico se explica por el metraje.`;
+
+      renderScatter(model);
+      renderCostCurves(model);
+      renderResidualsAndConclusions(model);
+
+      const tbody = document.getElementById("detail-tbody");
+      tbody.innerHTML = "";
+      model.items.forEach(it => {
+        const r = it.row;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r[0]}</td>
+          <td><strong>${r[1]}</strong></td>
+          <td>${r[5]}</td>
+          <td>${r[6]}</td>
+          <td class="num">${fmt(r[2], 2)}</td>
+          <td class="num"><strong>$${fmt(r[3], 2)}</strong></td>
+          <td class="num" style="color:#3b6ea5;"><strong>$${fmt(it.yCalc, 2)}</strong></td>
+          <td class="num">$${fmt(it.resid, 2)}</td>
+          <td class="num">${fmtSci(it.sqErr)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    }
+
+    function applyManual(t0, t1) {
+      if (!optModel || filtered.length < 2) return;
+      if (!manualMode) setMode(true);
+      const sim = evaluateModel(
+        filtered, t0, t1,
+        optModel.optTheta0, optModel.optTheta1,
+        optModel.r, optModel.cov, optModel.dispX, optModel.dispY
+      );
+      renderAll(sim);
+    }
+
+    function updateDashboard() {
+      const p = fParroquia.value;
+      const z = fZona.value;
+      const a = fAlcant.value;
+
+      filtered = DATA.filter(r =>
+        (p === "TODAS" || r[1] === p) &&
+        (z === "TODOS" || r[5] === z) &&
+        (a === "TODOS" || r[6] === a)
+      );
+
+      document.getElementById("top-summary").textContent =
+        `Parroquia: ${p} · Zona: ${z} · Alcant.: ${a} · n = ${filtered.length}`;
+      document.getElementById("count-pill").textContent = `${filtered.length} registros`;
+
+      optModel = fitRegression(filtered);
+      if (!optModel) {
+        document.getElementById("detail-tbody").innerHTML =
+          `<tr><td colspan="9" style="text-align:center; padding:20px; font-weight:700;">Se requieren al menos 2 registros con estos filtros.</td></tr>`;
+        return;
+      }
+
+      syncControls(optModel);
+      setMode(false);
+      renderAll(optModel);
+    }
+
+    fParroquia.addEventListener("change", updateDashboard);
+    fZona.addEventListener("change", updateDashboard);
+    fAlcant.addEventListener("change", updateDashboard);
+
+    btnOpt.addEventListener("click", () => setMode(false));
+    btnSim.addEventListener("click", () => setMode(true));
+    btnReset.addEventListener("click", () => setMode(false));
+
+    rngT0.addEventListener("input", () => {
+      numT0.value = rngT0.value;
+      applyManual(parseFloat(rngT0.value) || 0, parseFloat(numT1.value) || 0);
+    });
+
+    numT0.addEventListener("input", () => {
+      const v = parseFloat(numT0.value);
+      if (!isNaN(v)) {
+        rngT0.value = v;
+        applyManual(v, parseFloat(numT1.value) || 0);
+      }
+    });
+
+    rngT1.addEventListener("input", () => {
+      numT1.value = rngT1.value;
+      applyManual(parseFloat(numT0.value) || 0, parseFloat(rngT1.value) || 0);
+    });
+
+    numT1.addEventListener("input", () => {
+      const v = parseFloat(numT1.value);
+      if (!isNaN(v)) {
+        rngT1.value = v;
+        applyManual(parseFloat(numT0.value) || 0, v);
+      }
+    });
+
+    updateDashboard();
+  </script>
+</body>
+</html>
